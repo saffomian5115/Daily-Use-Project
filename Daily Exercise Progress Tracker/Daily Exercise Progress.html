@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Daily Aesthetic Workout | Body Sculpt Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ----------------------------- */
+    /*  MODERN AESTHETIC DARK THEME  */
+    /* ----------------------------- */
+    :root {
+      --bg-page: #0A0C10;
+      --bg-surface: #111317;
+      --bg-card: #1A1D24;
+      --bg-card-done: #162012;
+      --bg-secondary: #1E222A;
+      --border-subtle: #2A2F3A;
+      --border-success: #3B6D11;
+      --text-primary: #F1F3F8;
+      --text-secondary: #9AA1B0;
+      --text-success: #8BC34A;
+      --accent-blue: #378ADD;
+      --accent-blue-glow: rgba(55, 138, 221, 0.25);
+      --badge-strength: #2C3E66;
+      --badge-core: #6B4C2C;
+      --badge-cardio: #792C3A;
+      --badge-text: #E6E9F0;
+      --border-radius-card: 20px;
+      --border-radius-md: 14px;
+      --border-radius-sm: 40px;
+      --transition-default: all 0.2s ease;
+    }
+
+    body {
+      background: var(--bg-page);
+      font-family: system-ui, -apple-system, 'Segoe UI', 'Inter', 'Helvetica Neue', sans-serif;
+      color: var(--text-primary);
+      padding: 1.2rem 1rem 2rem 1rem;
+      line-height: 1.4;
+    }
+
+    .workout-container {
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* header area */
+    .date-badge {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+      background: var(--bg-secondary);
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 30px;
+      margin-bottom: 10px;
+    }
+
+    .title {
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #FFFFFF 0%, #C0CCE0 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .streak-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .streak-badge {
+      background: rgba(255, 149, 0, 0.18);
+      backdrop-filter: blur(2px);
+      color: #FFB347;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 40px;
+      border: 0.5px solid rgba(255, 180, 71, 0.3);
+    }
+
+    /* 3 stats grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 24px 0 28px 0;
+    }
+
+    .stat {
+      background: var(--bg-surface);
+      backdrop-filter: blur(4px);
+      border-radius: var(--border-radius-md);
+      padding: 14px 12px;
+      text-align: center;
+      border: 0.5px solid var(--border-subtle);
+      transition: var(--transition-default);
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .stat-val {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    /* section headers */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 20px 0 12px 0;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .small-note {
+      font-size: 0.7rem;
+      color: #6E7683;
+    }
+
+    /* exercise cards */
+    .exercises-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .ex-card {
+      background: var(--bg-card);
+      border-radius: var(--border-radius-card);
+      padding: 1rem 1.2rem;
+      border: 1px solid var(--border-subtle);
+      transition: all 0.2s;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .ex-card.done {
+      background: rgba(59, 109, 17, 0.12);
+      border-left: 4px solid var(--text-success);
+      border-top-left-radius: 12px;
+      border-bottom-left-radius: 12px;
+    }
+
+    .ex-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .ex-name-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ex-name {
+      font-size: 1.05rem;
+      font-weight: 620;
+      color: var(--text-primary);
+    }
+
+    .muscle-tag {
+      font-size: 0.7rem;
+      color: #8E95A5;
+    }
+
+    .ex-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 40px;
+      background: #2F3542;
+      color: #C9D1E6;
+    }
+
+    .badge-strength { background: #1F3A5F; color: #B3D4FF; }
+    .badge-core { background: #5E3A1F; color: #FFD8A9; }
+    .badge-cardio { background: #5E2A36; color: #FFAEBC; }
+
+    .progress-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0 12px 0;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      background: #2B303C;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-blue);
+      border-radius: 10px;
+      transition: width 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    }
+
+    .ex-card.done .progress-fill {
+      background: #6ECE3B;
+    }
+
+    .exercise-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .ex-count {
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: #101218;
+      padding: 5px 12px;
+      border-radius: 40px;
+      font-family: monospace;
+      letter-spacing: 0.3px;
+    }
+
+    .control-buttons {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      background: #252B36;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-weight: 600;
+      width: 34px;
+      height: 34px;
+      border-radius: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.15s;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .btn:hover {
+      background: #2F3745;
+      transform: scale(0.96);
+    }
+
+    .btn-complete {
+      width: auto;
+      padding: 0 16px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: #2C3F2F;
+      color: #C7F0A8;
+    }
+
+    .btn-complete:hover {
+      background: #3C593F;
+    }
+
+    .done-check {
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #1F2A18;
+      padding: 6px 14px;
+      border-radius: 40px;
+      color: var(--text-success);
+      letter-spacing: 0.3px;
+    }
+
+    .reset-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid #2F3542;
+      color: var(--text-secondary);
+      padding: 12px;
+      border-radius: 50px;
+      font-weight: 500;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 8px;
+    }
+
+    .reset-btn:hover {
+      background: rgba(255, 70, 70, 0.08);
+      border-color: #AF4C4C;
+      color: #FFA098;
+    }
+
+    .tip-modern-card {
+      background: linear-gradient(135deg, #11161F 0%, #0E1119 100%);
+      border-radius: 28px;
+      padding: 1.2rem 1.3rem;
+      margin-top: 28px;
+      border: 0.5px solid #292F3C;
+      backdrop-filter: blur(5px);
+    }
+
+    .tip-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #A5B0C2;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tip-text {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #C6D0E0;
+    }
+
+    .tip-text strong {
+      color: #FFD966;
+      font-weight: 600;
+    }
+
+    hr {
+      border-color: #252C36;
+      margin: 12px 0;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 1rem 0.8rem; }
+      .stat-val { font-size: 1.6rem; }
+      .btn { width: 32px; height: 32px; }
+      .ex-card { padding: 0.85rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="workout-container">
+  <!-- header with dynamic date and streak -->
+  <div class="date-badge" id="dateStr"></div>
+  <div class="title">Aesthetic Body</div>
+  <div class="streak-bar">
+    <div class="streak-badge" id="streakBadge">🔥 0 day streak</div>
+    <span style="font-size: 12px; color: #6E7B91;">daily discipline</span>
+  </div>
+
+  <!-- stats cards -->
+  <div class="stats-grid">
+    <div class="stat"><div class="stat-label">✅ Completed</div><div class="stat-val" id="statDone">0/8</div></div>
+    <div class="stat"><div class="stat-label">🏋️ Total reps</div><div class="stat-val" id="statReps">0</div></div>
+    <div class="stat"><div class="stat-label">📈 Progress</div><div class="stat-val" id="statPct">0%</div></div>
+  </div>
+
+  <!-- today's workout area -->
+  <div class="section-header">
+    <div class="section-title">⚡ TODAY'S WORKOUT</div>
+    <div class="small-note">tap + / done</div>
+  </div>
+  <div class="exercises-list" id="exerciseList"></div>
+
+  <!-- utility buttons -->
+  <button class="reset-btn" id="resetAllBtn">⟳ Reset Today's Workout</button>
+
+  <!-- aesthetics & science tip -->
+  <div class="tip-modern-card">
+    <div class="tip-title">💡 AESTHETIC BODY BLUEPRINT</div>
+    <div class="tip-text">
+      🧬 <strong>Protein 1.6-2g/kg</strong> daily — muscle definition & recovery.<br>
+      😴 <strong>7-8h sleep</strong> = hormonal balance + cortisol control.<br>
+      📈 <strong>Progressive overload</strong> every 6-8 weeks (add reps / sets).<br>
+      🔁 Consistency > intensity. Your streak builds the V-shape physique.
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- EXERCISE DATABASE ----------
+  const EXERCISES = [
+    { id: 'pushups',   name: 'Push-ups',        target: 100, unit: 'reps',    badge: 'strength', step: 10, muscle: 'Chest, shoulders, triceps' },
+    { id: 'squats',    name: 'Squats',           target: 100, unit: 'reps',    badge: 'strength', step: 10, muscle: 'Quads, glutes, hamstrings' },
+    { id: 'plank',     name: 'Plank',            target: 120, unit: 'seconds', badge: 'core',     step: 15, muscle: 'Core, full body stability' },
+    { id: 'abs',       name: 'Crunches / Abs',   target: 100, unit: 'reps',    badge: 'core',     step: 10, muscle: 'Rectus abdominis, obliques' },
+    { id: 'pullups',   name: 'Pull-ups',         target: 50,  unit: 'reps',    badge: 'strength', step: 5,  muscle: 'Back, biceps (V-shape body)' },
+    { id: 'dips',      name: 'Tricep Dips',      target: 50,  unit: 'reps',    badge: 'strength', step: 5,  muscle: 'Triceps, chest definition' },
+    { id: 'lunges',    name: 'Lunges',           target: 60,  unit: 'reps',    badge: 'strength', step: 10, muscle: 'Legs symmetry, glutes' },
+    { id: 'mountain',  name: 'Mountain Climbers',target: 100, unit: 'reps',    badge: 'cardio',   step: 10, muscle: 'Cardio + core burn' },
+  ];
+
+  // ---------- STATE MANAGEMENT ----------
+  let state = JSON.parse(localStorage.getItem('workout_state') || '{}');
+  let streak = parseInt(localStorage.getItem('workout_streak') || '0');
+
+  function getTodayISO() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  // reset / validate day change and streak logic
+  function initializeDay() {
+    const today = getTodayISO();
+    const savedDate = state.date;
+
+    if (savedDate !== today) {
+      // check if previous day was fully completed to update streak
+      if (savedDate) {
+        const allPrevDone = EXERCISES.every(ex => (state[ex.id] || 0) >= ex.target);
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = yesterday.toISOString().slice(0, 10);
+        
+        if (savedDate === yesterdayStr && allPrevDone) {
+          streak = streak + 1;
+        } else {
+          // if yesterday was missed OR not full => streak broken
+          if (!(savedDate === yesterdayStr && allPrevDone)) {
+            streak = 0;
+          }
+        }
+      } else {
+        // no previous data: streak remains 0 unless we want to keep original? fine.
+        if (streak < 0) streak = 0;
+      }
+      
+      // new day state with fresh zeros
+      state = { date: today };
+      EXERCISES.forEach(ex => state[ex.id] = 0);
+      saveToLocal();
+    } else {
+      // already today, ensure missing fields exist (just in case)
+      EXERCISES.forEach(ex => {
+        if (state[ex.id] === undefined) state[ex.id] = 0;
+      });
+      saveToLocal();
+    }
+  }
+
+  function saveToLocal() {
+    localStorage.setItem('workout_state', JSON.stringify(state));
+    localStorage.setItem('workout_streak', streak);
+  }
+
+  // helper: format display value (seconds or reps)
+  function formatDisplay(ex) {
+    const currentVal = state[ex.id] || 0;
+    if (ex.unit === 'seconds') {
+      const targetMin = Math.floor(ex.target / 60);
+      const targetSec = ex.target % 60;
+      const curMin = Math.floor(currentVal / 60);
+      const curSec = currentVal % 60;
+      return `${curMin}:${String(curSec).padStart(2, '0')} / ${targetMin}:${String(targetSec).padStart(2, '0')} min`;
+    } else {
+      return `${currentVal} / ${ex.target} reps`;
+    }
+  }
+
+  function getPercentage(ex) {
+    const current = state[ex.id] || 0;
+    return Math.min(100, Math.floor((current / ex.target) * 100));
+  }
+
+  // aggregate stats
+  function updateStatsAndRender() {
+    const doneCount = EXERCISES.filter(ex => (state[ex.id] || 0) >= ex.target).length;
+    const totalReps = EXERCISES.reduce((sum, ex) => {
+      if (ex.unit === 'reps') return sum + (state[ex.id] || 0);
+      return sum;
+    }, 0);
+    const avgPct = Math.round(EXERCISES.reduce((sum, ex) => sum + getPercentage(ex), 0) / EXERCISES.length);
+    
+    document.getElementById('statDone').innerText = `${doneCount}/${EXERCISES.length}`;
+    document.getElementById('statReps').innerText = totalReps.toLocaleString();
+    document.getElementById('statPct').innerText = `${avgPct}%`;
+    
+    // set streak text
+    const streakEl = document.getElementById('streakBadge');
+    streakEl.innerHTML = `🔥 ${streak} day streak`;
+  }
+
+  // render dynamic exercise list
+  function renderExercises() {
+    const container = document.getElementById('exerciseList');
+    if (!container) return;
+    container.innerHTML = '';
+
+    EXERCISES.forEach(ex => {
+      const isDone = (state[ex.id] || 0) >= ex.target;
+      const percent = getPercentage(ex);
+      const card = document.createElement('div');
+      card.className = `ex-card ${isDone ? 'done' : ''}`;
+
+      // inner markup
+      card.innerHTML = `
+        <div class="ex-header">
+          <div class="ex-name-group">
+            <div class="ex-name">${ex.name}</div>
+            <div class="muscle-tag">${ex.muscle}</div>
+          </div>
+          <span class="ex-badge badge-${ex.badge}">${ex.badge}</span>
+        </div>
+        <div class="progress-section">
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${percent}%;"></div>
+          </div>
+          <span style="font-size: 0.75rem; font-weight: 500; min-width: 38px; text-align: right; color: #B4C0D4;">${percent}%</span>
+        </div>
+        <div class="exercise-footer">
+          <div class="ex-count">${formatDisplay(ex)}</div>
+          <div class="control-buttons">
+            ${isDone 
+              ? '<span class="done-check">✔️ COMPLETED</span>'
+              : `
+                  <button class="btn dec-btn" data-id="${ex.id}" data-step="-${ex.step}">−</button>
+                  <button class="btn btn-complete add-step-btn" data-id="${ex.id}" data-step="${ex.step}">+${ex.step}</button>
+                  <button class="btn btn-complete complete-btn" data-id="${ex.id}" style="background:#2F4F2F;">Done</button>
+                `
+            }
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    // attach events after render (dynamic)
+    document.querySelectorAll('.dec-btn').forEach(btn => {
+      btn.removeEventListener('click', handleDec);
+      btn.addEventListener('click', handleDec);
+    });
+    document.querySelectorAll('.add-step-btn').forEach(btn => {
+      btn.removeEventListener('click', handleAddStep);
+      btn.addEventListener('click', handleAddStep);
+    });
+    document.querySelectorAll('.complete-btn').forEach(btn => {
+      btn.removeEventListener('click', handleComplete);
+      btn.addEventListener('click', handleComplete);
+    });
+  }
+
+  // event handlers
+  function handleDec(e) {
+    const btn = e.currentTarget;
+    const id = btn.getAttribute('data-id');
+    const step = Math.abs(parseInt(btn.getAttribute('data-step')) || 5);
+    updateExercise(id, -step);
+  }
+
+  function handleAddStep(e) {
+    const btn = e.currentTarget;
+    const id = btn.getAttribute('data-id');
+    const step = parseInt(btn.getAttribute('data-step')) || 10;
+    updateExercise(id, step);
+  }
+
+  function handleComplete(e) {
+    const btn = e.currentTarget;
+    const id = btn.getAttribute('data-id');
+    const ex = EXERCISES.find(exc => exc.id === id);
+    if (ex) {
+      state[id] = ex.target;
+      saveToLocal();
+      fullRefresh();
+    }
+  }
+
+  function updateExercise(id, delta) {
+    const ex = EXERCISES.find(e => e.id === id);
+    if (!ex) return;
+    let newVal = (state[id] || 0) + delta;
+    if (newVal < 0) newVal = 0;
+    if (newVal > ex.target) newVal = ex.target;
+    state[id] = newVal;
+    saveToLocal();
+    fullRefresh();
+  }
+
+  function resetAll() {
+    EXERCISES.forEach(ex => {
+      state[ex.id] = 0;
+    });
+    saveToLocal();
+    fullRefresh();
+  }
+
+  function fullRefresh() {
+    updateStatsAndRender();
+    renderExercises();
+  }
+
+  // date display
+  function updateDateHeader() {
+    const dateElem = document.getElementById('dateStr');
+    if (dateElem) {
+      const now = new Date();
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      dateElem.innerText = now.toLocaleDateString('en-PK', options);
+    }
+  }
+
+  // ---------- INITIALIZE APP ----------
+  function init() {
+    initializeDay();
+    updateDateHeader();
+    updateStatsAndRender();
+    renderExercises();
+    
+    // attach reset button listener
+    const resetBtn = document.getElementById('resetAllBtn');
+    if (resetBtn) {
+      resetBtn.removeEventListener('click', resetAll);
+      resetBtn.addEventListener('click', resetAll);
+    }
+  }
+
+  // call init on page load
+  init();
+</script>
+</body>
+</html>
